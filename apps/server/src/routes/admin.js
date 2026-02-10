@@ -1,0 +1,156 @@
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import Product from '../models/Product.js';
+const router = express.Router();
+// --- Auth Middleware ---
+const authenticateToken = (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    if (token == null) {
+        res.sendStatus(401);
+        return;
+    }
+    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+        if (err) {
+            res.sendStatus(403);
+            return;
+        }
+        // (req as any).user = user;
+        next();
+    });
+};
+// --- Multer Setup ---
+// Ensure upload directory exists
+const uploadDir = path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, uploadDir);
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, uniqueSuffix + path.extname(file.originalname)); // e.g. 1678123123-123456789.jpg
+    }
+});
+const upload = multer({
+    storage: storage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith('image/')) {
+            cb(null, true);
+        }
+        else {
+            cb(null, false);
+        }
+    }
+});
+// --- Routes ---
+// Login
+router.post('/login', (req, res) => {
+    const { username, password } = req.body;
+    const adminUser = process.env.ADMIN_USER;
+    const adminPass = process.env.ADMIN_PASS;
+    if (!adminUser || !adminPass) {
+        res.status(500).json({ message: 'Server misconfiguration: Admin credentials not set' });
+        return;
+    }
+    if (username === adminUser && password === adminPass) {
+        const token = jwt.sign({ username: adminUser, role: 'admin' }, process.env.JWT_SECRET || 'secret', { expiresIn: '1h' });
+        res.json({ token });
+    }
+    else {
+        res.status(401).json({ message: 'Invalid credentials' });
+    }
+});
+// Generate Slug Helper
+const generateSlug = (name) => {
+    return name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+};
+// Create Product
+router.post('/products', authenticateToken, upload.array('images', 5), async (req, res) => {
+    try {
+        const { name, description, price, tags, isFeatured } = req.body;
+        const files = req.files;
+        let imageUrls = [];
+        if (files) {
+            imageUrls = files.map(file => `/uploads/${file.filename}`);
+        }
+        const slug = generateSlug(name) + '-' + Date.now().toString().slice(-4);
+        const newProduct = new Product({
+            name,
+            slug,
+            description,
+            price: Number(price) || 0,
+            tags: tags ? (Array.isArray(tags) ? tags : tags.split(',').map((t) => t.trim())) : [],
+            isFeatured: isFeatured === 'true',
+            images: imageUrls
+        });
+        const savedProduct = await newProduct.save();
+        res.status(201).json(savedProduct);
+    }
+    catch (error) {
+        console.error("Error creating product:", error);
+        res.status(500).json({ message: 'Error creating product', error: error.message });
+    }
+});
+// Update Product
+router.put('/products/:id', authenticateToken, upload.array('images', 5), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name, description, price, tags, isFeatured, existingImages } = req.body;
+        const files = req.files;
+        let imageUrls = [];
+        // Keep existing images if sent back
+        if (existingImages) {
+            imageUrls = Array.isArray(existingImages) ? existingImages : [existingImages];
+        }
+        // Add new images
+        if (files) {
+            const newImageUrls = files.map(file => `/uploads/${file.filename}`);
+            imageUrls = [...imageUrls, ...newImageUrls];
+        }
+        const updateData = {
+            name,
+            description,
+            price: Number(price) || 0,
+            tags: tags ? (Array.isArray(tags) ? tags : tags.split(',').map((t) => t.trim())) : [],
+            isFeatured: isFeatured === 'true',
+            images: imageUrls
+        };
+        // If name changed, maybe update slug? Let's skip slug updates for now to avoid broken links, or make it optional.
+        const updatedProduct = await Product.findByIdAndUpdate(id, updateData, { new: true });
+        if (!updatedProduct) {
+            res.status(404).json({ message: 'Product not found' });
+            return;
+        }
+        res.json(updatedProduct);
+    }
+    catch (error) {
+        console.error("Error updating product:", error);
+        res.status(500).json({ message: 'Error updating product', error: error.message });
+    }
+});
+// Delete Product
+router.delete('/products/:id', authenticateToken, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const deletedProduct = await Product.findByIdAndDelete(id);
+        if (!deletedProduct) {
+            res.status(404).json({ message: 'Product not found' });
+            return;
+        }
+        // Optional: Delete associated image files from disk
+        // deletedProduct.images.forEach(imagePath => { ... fs.unlink ... })
+        res.json({ message: 'Product deleted successfully' });
+    }
+    catch (error) {
+        res.status(500).json({ message: 'Error deleting product', error: error.message });
+    }
+});
+export default router;
+//# sourceMappingURL=admin.js.map
