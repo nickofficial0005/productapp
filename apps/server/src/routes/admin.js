@@ -8,23 +8,32 @@ const router = express.Router();
 // --- Auth Middleware ---
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
+    console.log('DEBUG AUTH: Authorization header:', authHeader);
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
     if (token == null) {
+        console.log('DEBUG AUTH: No token provided - sending 401');
         res.sendStatus(401);
         return;
     }
+    console.log('DEBUG AUTH: Token received:', token.substring(0, 20) + '...');
+    console.log('DEBUG AUTH: JWT_SECRET exists:', !!process.env.JWT_SECRET);
     jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
         if (err) {
+            console.error('DEBUG AUTH: JWT verification failed:', err.message);
             res.sendStatus(403);
             return;
         }
+        console.log('DEBUG AUTH: Token verified successfully');
         // (req as any).user = user;
         next();
     });
 };
 // --- Multer Setup ---
 // Ensure upload directory exists
-const uploadDir = path.join(process.cwd(), 'uploads');
+// Ensure upload directory exists
+const uploadDir = path.join(process.cwd(), '../client/public/uploads');
+console.log('DEBUG: CWD:', process.cwd());
+console.log('DEBUG: UploadDir:', uploadDir);
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -74,8 +83,14 @@ const generateSlug = (name) => {
 // Create Product
 router.post('/products', authenticateToken, upload.array('images', 5), async (req, res) => {
     try {
+        console.log('DEBUG: POST /products Body:', req.body);
+        console.log('DEBUG: POST /products Files:', req.files);
         const { name, description, price, tags, isFeatured } = req.body;
         const files = req.files;
+        if (!name) {
+            res.status(400).json({ message: 'Product name is required' });
+            return;
+        }
         let imageUrls = [];
         if (files) {
             imageUrls = files.map(file => `/uploads/${file.filename}`);
