@@ -23,6 +23,7 @@
     "mongoose": "^9.2.0",
     "multer": "^2.0.2",
     "nodemailer": "^8.0.1",
+    "puppeteer": "^24.37.4",
     "razorpay": "^2.9.6"
   },
   "devDependencies": {

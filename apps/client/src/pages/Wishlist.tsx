@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import type { Product } from '../types';
-import Header from '../components/Header';
-import Footer from '../components/home/Footer';
+
 import toast from 'react-hot-toast';
 
 const Wishlist: React.FC = () => {
@@ -68,10 +67,8 @@ const Wishlist: React.FC = () => {
     ];
 
     return (
-        <div className="bg-background-dark text-white font-display overflow-x-hidden min-h-screen flex flex-col">
-            <Header />
-
-            <main className="max-w-[1440px] mx-auto px-6 py-12 flex-grow w-full mt-20">
+        <div className="bg-background-light dark:bg-background-dark min-h-screen flex flex-col font-display text-white selection:bg-primary/30">
+            <main className="flex-grow container mx-auto px-4 py-8 pt-24">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 border-b border-white/5 pb-8">
                     <div>
                         <div className="flex items-center gap-3 mb-2">
@@ -184,7 +181,6 @@ const Wishlist: React.FC = () => {
                     </div>
                 </div>
             </main>
-            <Footer />
         </div>
     );
 };

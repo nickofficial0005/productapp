@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import Header from '../components/Header';
+
 import type { Coupon } from '../types';
 import toast from 'react-hot-toast';
-import Footer from '../components/home/Footer';
+
 
 const Coupons: React.FC = () => {
     const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -33,7 +33,6 @@ const Coupons: React.FC = () => {
 
     return (
         <div className="bg-background-light dark:bg-background-dark font-display text-white min-h-screen flex flex-col selection:bg-primary/30">
-            <Header />
 
             {/* Hero Section */}
             <section className="relative h-[40vh] min-h-[400px] w-full flex items-center justify-center overflow-hidden border-b border-primary/10 mt-16">
@@ -117,8 +116,8 @@ const Coupons: React.FC = () => {
                 </div>
             </main>
 
-            <Footer />
-        </div>
+
+        </div >
     );
 };
 

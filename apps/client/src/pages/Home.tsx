@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Heart, ArrowRight } from 'lucide-react';
 import api from '../utils/api';
-import Header from '../components/Header';
+
 import Hero from '../components/home/Hero';
 import FeaturedCollections from '../components/home/FeaturedCollections';
 import CraftsmanshipStory from '../components/home/CraftsmanshipStory';
 import LimitedEdition from '../components/home/LimitedEdition';
 import Newsletter from '../components/home/Newsletter';
-import Footer from '../components/home/Footer';
+
 import RequestOrderModal from '../components/RequestOrderModal';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
@@ -55,7 +55,6 @@ const Home: React.FC = () => {
 
     return (
         <div className="bg-background-dark text-white font-body overflow-x-hidden">
-            <Header />
             <Hero />
             <FeaturedCollections />
             <CraftsmanshipStory />
@@ -158,7 +157,6 @@ const Home: React.FC = () => {
             </section>
 
             <Newsletter />
-            <Footer />
 
             {selectedProduct && (
                 <RequestOrderModal

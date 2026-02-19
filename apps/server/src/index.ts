@@ -1,15 +1,13 @@
+import './config/env.js'; // Must be the first import
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import helmet from 'helmet';
 import path from 'path';
 
 // Import Routes
 import adminRoutes from './routes/admin.js';
 import publicRoutes from './routes/public.js';
-
-dotenv.config({ path: '.env.local' });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -33,14 +31,14 @@ import couponRoutes from './routes/coupon.js';
 import Coupon from './models/Coupon.js';
 
 import authRoutes from './routes/auth.js';
-import paymentRoutes from './routes/payment.js';
+import ordersRoutes from './routes/orders.js';
 
 app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes); // User auth routes
 app.use('/api', publicRoutes); // Public routes for products
 app.use('/api/request-order', requestOrderRoutes);
 app.use('/api/coupons', couponRoutes);
-app.use('/api/payment', paymentRoutes);
+app.use('/api/orders', ordersRoutes); // Changed from payment to orders
 
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

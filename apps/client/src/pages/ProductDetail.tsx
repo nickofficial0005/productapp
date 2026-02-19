@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Heart, ShoppingCart, ArrowRight, Share2, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 import api from '../utils/api';
-import Header from '../components/Header';
-import Footer from '../components/home/Footer';
+
 import type { Product } from '../types';
 import RequestOrderModal from '../components/RequestOrderModal';
 import { useCart } from '../context/CartContext';
@@ -53,7 +52,7 @@ const ProductDetail: React.FC = () => {
 
     return (
         <div className="bg-background-dark text-white font-body overflow-x-hidden min-h-screen flex flex-col">
-            <Header />
+
 
             <main className="flex-grow max-w-[1440px] mx-auto px-6 py-8 w-full mt-20">
                 {/* Breadcrumbs */}
@@ -75,8 +74,8 @@ const ProductDetail: React.FC = () => {
                                     key={idx}
                                     onClick={() => setSelectedImage(img)}
                                     className={`w-20 h-20 rounded-lg flex-shrink-0 bg-cover bg-center transition-all ${selectedImage === img
-                                            ? 'border-2 border-primary opacity-100'
-                                            : 'border border-white/10 hover:border-primary/50 opacity-60 hover:opacity-100'
+                                        ? 'border-2 border-primary opacity-100'
+                                        : 'border border-white/10 hover:border-primary/50 opacity-60 hover:opacity-100'
                                         }`}
                                     style={{ backgroundImage: `url('${img}')` }}
                                     aria-label={`View image ${idx + 1}`}
@@ -101,8 +100,8 @@ const ProductDetail: React.FC = () => {
                                 <button
                                     onClick={() => toggleWishlist(product)}
                                     className={`absolute top-4 right-4 p-3 rounded-full transition-all duration-300 z-10 ${inWishlist
-                                            ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
-                                            : 'bg-black/40 text-white hover:bg-primary hover:text-black backdrop-blur-md'
+                                        ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
+                                        : 'bg-black/40 text-white hover:bg-primary hover:text-black backdrop-blur-md'
                                         }`}
                                 >
                                     <Heart className={`w-5 h-5 ${inWishlist ? 'fill-current' : ''}`} />
@@ -251,14 +250,14 @@ const ProductDetail: React.FC = () => {
                 </div>
             </main>
 
-            <Footer />
+
 
             <RequestOrderModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 product={product}
             />
-        </div>
+        </div >
     );
 };
 

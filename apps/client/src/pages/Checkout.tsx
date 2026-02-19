@@ -59,8 +59,12 @@ const Checkout: React.FC = () => {
                 // If address is missing, start in edit mode
                 if (!address?.street) setIsEditingAddress(true);
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error fetching profile:', error);
+            if (error.response && error.response.status === 401) {
+                toast.error("Please login to continue");
+                navigate('/login?returnTo=/checkout');
+            }
         } finally {
             setLoadingProfile(false);
         }
@@ -114,23 +118,25 @@ const Checkout: React.FC = () => {
 
         try {
             // 1. Create Order
-            const { data: order } = await api.post('/payment/create-order', {
+            const { data: orderData } = await api.post('/orders/create', {
+                items: cartItems,
+                shippingAddress: userInfo,
                 amount: finalTotal,
                 currency: 'USD'
             });
 
             const options = {
-                key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_1234567890', // Replace with valid key if available
-                amount: order.amount,
-                currency: order.currency,
+                key: orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID,
+                amount: orderData.amount,
+                currency: orderData.currency,
                 name: "Chronos Timepieces",
                 description: "Luxury Watch Purchase",
                 image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCkqSwMjUPrUPyWJJh7OHkPN_ZnH38whh2fT8FfUKM6ZUyj6sKLgthbrWFvNjGByOIZYfEvPevS4v2xXCavVYa9FCY-gw7RRq8vuwGgBVbKii5dgnFn4Z-31ULGhQhAppYAVFmAdobfMk0_KPzmxz9fukhiqaHL1hiYFcaCbZSCzgyrIj9OqfxVPvgBcY5nU-BEjvSV1DFNomYdKVRZsh3X6k0VPnfGwwtqhriCCj5zDvk8qKKIDwKUgqx5blJS23DZAu1Ea4-5DQ",
-                order_id: order.id,
+                order_id: orderData.id, // Razorpay Order ID
                 handler: async function (response: any) {
                     try {
                         // 2. Verify Payment
-                        const verifyRes = await api.post('/payment/verify', {
+                        const verifyRes = await api.post('/orders/verify', {
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature
@@ -139,7 +145,7 @@ const Checkout: React.FC = () => {
                         if (verifyRes.data.success) {
                             toast.success("Payment Successful! Order Confirmed.");
                             clearCart();
-                            navigate('/');
+                            navigate('/payment-success', { state: { orderId: verifyRes.data.orderId } });
                         } else {
                             toast.error("Payment verification failed");
                         }

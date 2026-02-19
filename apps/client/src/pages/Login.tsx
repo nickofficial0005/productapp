@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -7,6 +7,10 @@ const Login: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'login' | 'signup'>('login');
     const [isAdminMode, setIsAdminMode] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const searchParams = new URLSearchParams(location.search);
+    const returnTo = searchParams.get('returnTo') || '/';
 
     // Login Form State
     const [loginEmail, setLoginEmail] = useState('');
@@ -37,8 +41,10 @@ const Login: React.FC = () => {
                     localStorage.setItem('user', JSON.stringify(res.data.user));
                 }
 
+                localStorage.setItem('role', isAdminMode ? 'admin' : 'user');
+
                 toast.success(isAdminMode ? 'Admin access granted' : 'Welcome back');
-                navigate(isAdminMode ? '/admin/dashboard' : '/');
+                navigate(isAdminMode ? '/admin/dashboard' : returnTo);
             }
         } catch (error: any) {
             console.error('Login error:', error);
@@ -64,7 +70,7 @@ const Login: React.FC = () => {
                 localStorage.setItem('token', res.data.token);
                 localStorage.setItem('user', JSON.stringify(res.data.user));
                 toast.success('Account created successfully');
-                navigate('/');
+                navigate(returnTo);
             }
         } catch (error: any) {
             console.error('Signup error:', error);

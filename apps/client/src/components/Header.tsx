@@ -22,6 +22,8 @@ const Header: React.FC = () => {
 
     const handleLogout = () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('role');
         navigate('/login');
     };
 
@@ -37,11 +39,11 @@ const Header: React.FC = () => {
                 </Link>
 
                 {/* Navigation */}
-                <nav className="hidden lg:flex items-center gap-10">
-                    <Link to="/" className="text-sm font-medium tracking-widest text-gray-300 hover:text-primary transition-colors uppercase cursor-pointer">Collections</Link>
-                    <Link to="/coupons" className="text-sm font-medium tracking-widest text-gray-300 hover:text-primary transition-colors uppercase cursor-pointer">Coupons</Link>
-                    <a className="text-sm font-medium tracking-widest text-gray-300 hover:text-primary transition-colors uppercase cursor-pointer">Boutiques</a>
-                    <a className="text-sm font-medium tracking-widest text-gray-300 hover:text-primary transition-colors uppercase cursor-pointer">Craftsmanship</a>
+                <nav className="hidden lg:flex items-center gap-12">
+                    <Link to="/collections" className="text-xs font-bold tracking-[0.2em] text-primary transition-colors uppercase font-body relative hover:text-white">Collections</Link>
+                    <Link to="/coupons" className="text-xs font-bold tracking-[0.2em] text-gray-400 hover:text-white transition-colors uppercase font-body">Coupons</Link>
+                    <Link to="/boutiques" className="text-xs font-bold tracking-[0.2em] text-gray-400 hover:text-white transition-colors uppercase font-body">Boutiques</Link>
+                    <Link to="/craftsmanship" className="text-xs font-bold tracking-[0.2em] text-gray-400 hover:text-white transition-colors uppercase font-body">Craftsmanship</Link>
                 </nav>
 
                 {/* Actions */}
@@ -54,7 +56,7 @@ const Header: React.FC = () => {
                     <Link to="/wishlist" className="text-white hover:text-primary transition-colors relative">
                         <Heart className="w-6 h-6" />
                         {wishlistItems.length > 0 && (
-                            <span className="absolute -top-1 -right-1 size-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-white font-bold">
+                            <span className="absolute -top-1 -right-1 size-4 bg-primary rounded-full text-[10px] flex items-center justify-center text-white font-bold">
                                 {wishlistItems.length}
                             </span>
                         )}
@@ -64,7 +66,7 @@ const Header: React.FC = () => {
                     <Link to="/cart" className="text-white hover:text-primary transition-colors relative">
                         <ShoppingBag className="w-6 h-6" />
                         {totalItems > 0 && (
-                            <span className="absolute -top-1 -right-1 size-4 bg-primary rounded-full text-[10px] flex items-center justify-center text-black font-bold">
+                            <span className="absolute -top-1 -right-1 size-4 bg-primary rounded-full text-[10px] flex items-center justify-center text-white font-bold">
                                 {totalItems}
                             </span>
                         )}
@@ -73,16 +75,23 @@ const Header: React.FC = () => {
                     {/* Auth */}
                     {isLoggedIn ? (
                         <div className="flex items-center gap-2">
-                            <Link to="/admin/dashboard" className="text-white hover:text-primary transition-colors" title="Dashboard">
-                                <LayoutDashboard className="w-6 h-6" />
-                            </Link>
+                            {localStorage.getItem('role') === 'admin' ? (
+                                <Link to="/admin/dashboard" className="text-white hover:text-primary transition-colors" title="Dashboard">
+                                    <LayoutDashboard className="w-6 h-6" />
+                                </Link>
+                            ) : (
+                                <Link to="/profile" className="text-white hover:text-primary transition-colors" title="My Profile">
+                                    <User className="w-6 h-6" />
+                                </Link>
+                            )}
                             <button onClick={handleLogout} className="text-white hover:text-red-500 transition-colors" title="Logout">
                                 <LogOut className="w-6 h-6" />
                             </button>
                         </div>
                     ) : (
-                        <Link to="/login" className="text-white hover:text-primary transition-colors">
-                            <User className="w-6 h-6" />
+                        <Link to="/login" className="text-white hover:text-primary transition-colors flex items-center gap-2 group">
+                            <span className="text-xs font-medium uppercase tracking-widest hidden lg:block group-hover:text-primary transition-colors">Sign In</span>
+
                         </Link>
                     )}
                 </div>
